@@ -553,3 +553,23 @@ CREATE TABLE IF NOT EXISTS `services` (
     KEY `idx_status` (`status`),
     KEY `idx_deleted` (`is_deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='服务项目表';
+
+-- ===== 操作日志表 =====
+CREATE TABLE `operation_logs` (
+    `id` BIGINT NOT NULL COMMENT '雪花ID',
+    `user_id` BIGINT DEFAULT NULL COMMENT '操作人ID',
+    `username` VARCHAR(50) DEFAULT NULL COMMENT '操作人用户名',
+    `role` VARCHAR(20) DEFAULT NULL COMMENT '角色(admin/employee)',
+    `store_id` BIGINT DEFAULT NULL COMMENT '所属门店',
+    `ip` VARCHAR(50) DEFAULT NULL COMMENT 'IP地址',
+    `method` VARCHAR(200) DEFAULT NULL COMMENT '方法签名',
+    `description` VARCHAR(200) DEFAULT NULL COMMENT '操作描述',
+    `status` TINYINT NOT NULL DEFAULT 1 COMMENT '1成功 0失败',
+    `error_msg` VARCHAR(500) DEFAULT NULL COMMENT '异常信息',
+    `cost_ms` BIGINT DEFAULT NULL COMMENT '耗时(毫秒)',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_create_time` (`create_time`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志表';
