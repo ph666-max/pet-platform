@@ -1,0 +1,2377 @@
+openapi: 3.0.3
+info:
+  title: 宠物服务平台 - 核心 API
+  version: 1.0.0
+  description: 用户认证 + 宠物档案 + 商品管理 + 订单/购物车/支付/退款/配送 + 门店/员工/排班/预约/通知 核心接口
+
+servers:
+  - url: http://localhost:8080/api
+
+paths:
+  # ========== 认证模块 ==========
+  /v1/auth/register:
+    post:
+      tags: [认证]
+      summary: 用户注册
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDTO'
+      responses:
+        '200':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_AuthVO'
+
+  /v1/auth/login:
+    post:
+      tags: [认证]
+      summary: 用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthDTO'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_AuthVO'
+
+  # ========== 用户模块 ==========
+  /v1/users/me:
+    get:
+      tags: [用户]
+      summary: 获取当前用户信息
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 用户信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_UserVO'
+    put:
+      tags: [用户]
+      summary: 更新个人信息
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateDTO'
+      responses:
+        '200':
+          description: 更新成功
+
+  # ========== 订单模块 ==========
+  /v1/orders:
+    post:
+      tags: [订单]
+      summary: 创建订单
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateDTO'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_OrderVO'
+    get:
+      tags: [订单]
+      summary: 订单列表
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 订单列表
+
+  /v1/orders/{id}:
+    get:
+      tags: [订单]
+      summary: 订单详情
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 订单详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_OrderVO'
+
+  /v1/orders/{id}/cancel:
+    put:
+      tags: [订单]
+      summary: 取消订单
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 取消成功
+
+  # ========== 购物车模块 ==========
+  /v1/cart:
+    get:
+      tags: [购物车]
+      summary: 购物车列表
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 购物车列表
+    post:
+      tags: [购物车]
+      summary: 添加商品到购物车
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemDTO'
+      responses:
+        '200':
+          description: 添加成功
+    put:
+      tags: [购物车]
+      summary: 更新购物车商品数量
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemDTO'
+      responses:
+        '200':
+          description: 更新成功
+    delete:
+      tags: [购物车]
+      summary: 删除购物车商品
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemDTO'
+      responses:
+        '200':
+          description: 删除成功
+
+  /v1/cart/checkout:
+    get:
+      tags: [购物车]
+      summary: 购物车结算预计算
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 结算信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_CartCheckoutVO'
+
+  # ========== 支付模块 ==========
+  /v1/pay/create:
+    post:
+      tags: [支付]
+      summary: 创建支付单
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayOrderDTO'
+      responses:
+        '200':
+          description: 支付单信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_PayVO'
+
+  /v1/pay/{payNo}/mock-pay:
+    post:
+      tags: [支付]
+      summary: 模拟支付回调
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: payNo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 支付成功
+
+  # ========== 退款模块 ==========
+  /v1/refunds:
+    post:
+      tags: [退款]
+      summary: 申请退款
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundDTO'
+      responses:
+        '200':
+          description: 退款申请成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_RefundVO'
+
+  /v1/refunds/{orderId}:
+    get:
+      tags: [退款]
+      summary: 查询退款状态
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 退款信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_RefundVO'
+
+  # ========== 配送模块 ==========
+  /v1/delivery/time-slots:
+    get:
+      tags: [配送]
+      summary: 查询可用配送时间段
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 可用时间段列表
+
+  # ========== 门店模块 ==========
+  /v1/stores:
+    get:
+      tags: [门店]
+      summary: 门店列表
+      responses:
+        '200':
+          description: 门店列表
+    post:
+      tags: [门店]
+      summary: 新增门店
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreDTO'
+      responses:
+        '200':
+          description: 新增成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_StoreVO'
+
+  /v1/stores/{id}:
+    get:
+      tags: [门店]
+      summary: 门店详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 门店详情
+    put:
+      tags: [门店]
+      summary: 编辑门店
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreDTO'
+      responses:
+        '200':
+          description: 编辑成功
+
+  /v1/stores/{id}/enable:
+    put:
+      tags: [门店]
+      summary: 启用门店
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 启用成功
+
+  /v1/stores/{id}/disable:
+    put:
+      tags: [门店]
+      summary: 停用门店
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 停用成功
+
+  # ========== 员工模块 ==========
+  /v1/stores/{storeId}/employees:
+    get:
+      tags: [员工]
+      summary: 门店员工列表
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 员工列表
+    post:
+      tags: [员工]
+      summary: 新增员工
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeDTO'
+      responses:
+        '200':
+          description: 新增成功
+
+  /v1/stores/{storeId}/employees/{id}:
+    get:
+      tags: [员工]
+      summary: 员工详情
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 员工详情
+    put:
+      tags: [员工]
+      summary: 编辑员工
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeDTO'
+      responses:
+        '200':
+          description: 编辑成功
+
+  # ========== 排班模块 ==========
+  /v1/schedules/generate:
+    post:
+      tags: [排班]
+      summary: 生成排班实例
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleGenerateDTO'
+      responses:
+        '200':
+          description: 生成成功
+
+  /v1/schedules/time-slots:
+    get:
+      tags: [排班]
+      summary: 查询可用时段
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: serviceType
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 可用时段列表
+
+  # ========== 服务预约模块 ==========
+  /v1/bookings:
+    get:
+      tags: [预约]
+      summary: 我的预约列表
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 预约列表
+    post:
+      tags: [预约]
+      summary: 创建预约
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreateDTO'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_BookingVO'
+
+  /v1/bookings/{id}:
+    get:
+      tags: [预约]
+      summary: 预约详情
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 预约详情
+
+  /v1/bookings/{id}/checkin:
+    post:
+      tags: [预约]
+      summary: 核销预约
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 核销成功
+
+  /v1/bookings/{id}/complete:
+    post:
+      tags: [预约]
+      summary: 服务完工
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceCompleteDTO'
+      responses:
+        '200':
+          description: 完工成功
+
+  /v1/bookings/{id}/cancel:
+    put:
+      tags: [预约]
+      summary: 取消预约
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 取消成功
+
+  /v1/bookings/{id}/reschedule:
+    put:
+      tags: [预约]
+      summary: 预约改期
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRescheduleDTO'
+      responses:
+        '200':
+          description: 改期成功
+
+  /v1/bookings/today:
+    get:
+      tags: [预约]
+      summary: 员工今日任务看板
+      responses:
+        '200':
+          description: 今日预约列表
+
+  # ========== 通知模块 ==========
+  /v1/notifications:
+    get:
+      tags: [通知]
+      summary: 通知列表
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 通知列表
+
+  /v1/notifications/unread-count:
+    get:
+      tags: [通知]
+      summary: 未读通知数
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 未读数
+
+  /v1/notifications/{id}/read:
+    put:
+      tags: [通知]
+      summary: 标记已读
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 标记成功
+
+  # ========== 地址模块 ==========
+  /v1/addresses:
+    get:
+      tags: [地址]
+      summary: 地址列表
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 地址列表
+    post:
+      tags: [地址]
+      summary: 新增地址
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressDTO'
+      responses:
+        '200':
+          description: 新增成功
+
+  /v1/addresses/{id}:
+    put:
+      tags: [地址]
+      summary: 更新地址
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressDTO'
+      responses:
+        '200':
+          description: 更新成功
+    delete:
+      tags: [地址]
+      summary: 删除地址
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 删除成功
+
+  /v1/addresses/{id}/default:
+    put:
+      tags: [地址]
+      summary: 设为默认地址
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 设置成功
+
+  # ========== 寄养模块 ==========
+  /v1/foster/checkin:
+    post:
+      tags: [寄养]
+      summary: 寄养入住
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FosterCheckinDTO'
+      responses:
+        '200':
+          description: 入住成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_FosterRecordVO'
+
+  /v1/foster:
+    get:
+      tags: [寄养]
+      summary: 我的寄养列表
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_FosterRecordVO'
+
+  /v1/foster/{id}:
+    get:
+      tags: [寄养]
+      summary: 寄养记录详情（含日志时间轴）
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_FosterDetailVO'
+
+  /v1/foster/{id}/settle:
+    post:
+      tags: [寄养]
+      summary: 退房结算
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 结算成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_FosterSettlementVO'
+
+  /v1/foster/{id}/cancel:
+    put:
+      tags: [寄养]
+      summary: 取消寄养
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 取消成功
+
+  /v1/foster/{id}/checkin:
+    put:
+      tags: [寄养]
+      summary: 确认入住
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 入住确认成功
+
+  /v1/foster/{id}/logs:
+    post:
+      tags: [寄养日志]
+      summary: 录入寄养日志
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FosterLogDTO'
+      responses:
+        '200':
+          description: 录入成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_FosterLogVO'
+    get:
+      tags: [寄养日志]
+      summary: 查询寄养日志列表
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_FosterLogVO'
+
+  # ========== 寄养管理后台 ==========
+  /v1/admin/foster:
+    get:
+      tags: [寄养管理后台]
+      summary: 寄养记录分页查询
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: size
+          in: query
+          schema:
+            type: integer
+        - name: storeId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: status
+          in: query
+          schema:
+            type: integer
+        - name: checkInDateFrom
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: checkInDateTo
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_PageVO_FosterAdminVO'
+
+  /v1/admin/foster/{id}:
+    get:
+      tags: [寄养管理后台]
+      summary: 寄养记录详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_FosterDetailVO'
+
+  /v1/admin/foster/report:
+    get:
+      tags: [寄养管理后台]
+      summary: 寄养报表
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_FosterReportVO'
+
+  # ========== 评价模块 ==========
+  /v1/reviews:
+    post:
+      tags: [评价]
+      summary: 提交评价
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitDTO'
+      responses:
+        '200':
+          description: 评价成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_ReviewVO'
+
+  /v1/reviews/{id}:
+    get:
+      tags: [评价]
+      summary: 评价详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 评价详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_ReviewVO'
+
+  /v1/reviews/product/{productId}:
+    get:
+      tags: [评价]
+      summary: 商品评价列表
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 评价列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_ReviewVO'
+
+  # ========== 优惠券模块 ==========
+  /v1/coupons/{id}/claim:
+    post:
+      tags: [优惠券]
+      summary: 领取优惠券
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 领取成功
+
+  /v1/coupons:
+    get:
+      tags: [优惠券]
+      summary: 可用优惠券列表
+      parameters:
+        - name: orderAmount
+          in: query
+          schema:
+            type: number
+      responses:
+        '200':
+          description: 可用券列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_CouponVO'
+
+  /v1/coupons/mine:
+    get:
+      tags: [优惠券]
+      summary: 我的优惠券
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 我的券列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_CouponVO'
+
+  # ========== 管理后台-优惠券 ==========
+  /v1/admin/coupons:
+    post:
+      tags: [管理后台-优惠券]
+      summary: 创建优惠券
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponCreateDTO'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_CouponVO'
+    get:
+      tags: [管理后台-优惠券]
+      summary: 优惠券列表
+      responses:
+        '200':
+          description: 优惠券列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_CouponVO'
+
+  # ========== 管理后台-退款 ==========
+  /v1/admin/refunds:
+    get:
+      tags: [管理后台-退款]
+      summary: 退款列表查询
+      parameters:
+        - name: orderId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: status
+          in: query
+          schema:
+            type: integer
+        - name: startTime
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endTime
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: size
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 退款列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_List_RefundVO'
+
+  /v1/admin/refunds/{id}/approve:
+    put:
+      tags: [管理后台-退款]
+      summary: 退款审核通过
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: remark
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 审核通过
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_RefundVO'
+
+  /v1/admin/refunds/{id}/reject:
+    put:
+      tags: [管理后台-退款]
+      summary: 退款审核拒绝
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: remark
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 审核拒绝
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result_RefundVO'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterDTO:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+        password:
+          type: string
+          minLength: 6
+          maxLength: 20
+        nickname:
+          type: string
+
+    AuthDTO:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AddressDTO:
+      type: object
+      required: [name, phone, province, city, district, detail]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        province:
+          type: string
+        city:
+          type: string
+        district:
+          type: string
+        detail:
+          type: string
+        isDefault:
+          type: integer
+
+    UserUpdateDTO:
+      type: object
+      properties:
+        nickname:
+          type: string
+        phone:
+          type: string
+        gender:
+          type: integer
+
+    AuthVO:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        nickname:
+          type: string
+        avatar:
+          type: string
+        token:
+          type: string
+
+    UserVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        nickname:
+          type: string
+        avatar:
+          type: string
+        phone:
+          type: string
+        gender:
+          type: integer
+        createTime:
+          type: string
+          format: date-time
+
+    Result_AuthVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/AuthVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_UserVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/UserVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    # ========== Phase 2 Schemas ==========
+    OrderCreateDTO:
+      type: object
+      required: [addressId, cartItemIds]
+      properties:
+        addressId:
+          type: integer
+          format: int64
+        deliveryDate:
+          type: string
+          format: date
+        deliveryTimeSlot:
+          type: string
+          example: "09:00-11:00"
+        remark:
+          type: string
+        cartItemIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+
+    OrderVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNo:
+          type: string
+        type:
+          type: integer
+          description: "1零售 2服务 3寄养"
+        status:
+          type: integer
+          description: "10待支付 20待发货 30运输中 40待评价 50已完成 99已取消"
+        totalAmount:
+          type: string
+          format: decimal
+        payAmount:
+          type: string
+          format: decimal
+        freightAmount:
+          type: string
+          format: decimal
+        discountAmount:
+          type: string
+          format: decimal
+        deliveryDate:
+          type: string
+          format: date
+        deliveryTimeSlot:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemVO'
+        createTime:
+          type: string
+          format: date-time
+
+    OrderItemVO:
+      type: object
+      properties:
+        productName:
+          type: string
+        productImage:
+          type: string
+        price:
+          type: string
+          format: decimal
+        quantity:
+          type: integer
+        subtotal:
+          type: string
+          format: decimal
+
+    CartItemDTO:
+      type: object
+      required: [productId, skuId, quantity]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        skuId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          minimum: 1
+
+    CartCheckoutVO:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productName:
+                type: string
+              price:
+                type: string
+                format: decimal
+              quantity:
+                type: integer
+              subtotal:
+                type: string
+                format: decimal
+        totalAmount:
+          type: string
+          format: decimal
+        freightAmount:
+          type: string
+          format: decimal
+        payAmount:
+          type: string
+          format: decimal
+
+    PayOrderDTO:
+      type: object
+      required: [orderId]
+      properties:
+        orderId:
+          type: integer
+          format: int64
+        payType:
+          type: integer
+          description: "1模拟支付 2微信 3支付宝"
+          default: 1
+
+    PayVO:
+      type: object
+      properties:
+        payNo:
+          type: string
+        orderNo:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        status:
+          type: integer
+        payType:
+          type: integer
+        transactionId:
+          type: string
+        payTime:
+          type: string
+          format: date-time
+
+    RefundDTO:
+      type: object
+      required: [orderId, amount]
+      properties:
+        orderId:
+          type: integer
+          format: int64
+        amount:
+          type: string
+          format: decimal
+        reason:
+          type: string
+
+    RefundVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNo:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        reason:
+          type: string
+        status:
+          type: integer
+          description: "10待审核 20已通过 30已拒绝 40退款成功"
+        transactionId:
+          type: string
+        createTime:
+          type: string
+          format: date-time
+
+    Result_OrderVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/OrderVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_CartCheckoutVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CartCheckoutVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_PayVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/PayVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_RefundVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/RefundVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    # ========== Phase 3 Schemas ==========
+    StoreDTO:
+      type: object
+      required: [name, address]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        longitude:
+          type: number
+          format: decimal
+        latitude:
+          type: number
+          format: decimal
+        businessHours:
+          type: string
+
+    StoreVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        longitude:
+          type: number
+        latitude:
+          type: number
+        businessHours:
+          type: string
+        status:
+          type: integer
+        createTime:
+          type: string
+          format: date-time
+
+    EmployeeDTO:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        qualification:
+          type: string
+        workStatus:
+          type: integer
+          description: "1在岗 2休息 3请假"
+
+    EmployeeVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        storeId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        phone:
+          type: string
+        qualification:
+          type: string
+        workStatus:
+          type: integer
+        createTime:
+          type: string
+          format: date-time
+
+    ScheduleGenerateDTO:
+      type: object
+      required: [storeId, serviceType, dateFrom, dateTo]
+      properties:
+        storeId:
+          type: integer
+          format: int64
+        serviceType:
+          type: integer
+          description: "1美容 2洗澡 3寄养 4医疗"
+        dateFrom:
+          type: string
+          format: date
+        dateTo:
+          type: string
+          format: date
+
+    TimeSlotVO:
+      type: object
+      properties:
+        timeStart:
+          type: string
+        timeEnd:
+          type: string
+        maxCapacity:
+          type: integer
+        currentBookings:
+          type: integer
+        available:
+          type: boolean
+
+    BookingCreateDTO:
+      type: object
+      required: [storeId, serviceType, bookingDate, timeStart, timeEnd]
+      properties:
+        storeId:
+          type: integer
+          format: int64
+        petId:
+          type: integer
+          format: int64
+        serviceType:
+          type: integer
+        bookingDate:
+          type: string
+          format: date
+        timeStart:
+          type: string
+        timeEnd:
+          type: string
+
+    BookingVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        storeId:
+          type: integer
+          format: int64
+        storeName:
+          type: string
+        petId:
+          type: integer
+          format: int64
+        serviceType:
+          type: integer
+        bookingDate:
+          type: string
+          format: date
+        timeStart:
+          type: string
+        timeEnd:
+          type: string
+        status:
+          type: integer
+          description: "10待支付 20待到店 30服务中 40待评价 50已完成 99已取消"
+        checkinTime:
+          type: string
+          format: date-time
+        completeTime:
+          type: string
+          format: date-time
+        createTime:
+          type: string
+          format: date-time
+
+    ServiceCompleteDTO:
+      type: object
+      properties:
+        completionPhotos:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 6
+        completionNote:
+          type: string
+
+    BookingRescheduleDTO:
+      type: object
+      required: [newDate, newTimeStart, newTimeEnd]
+      properties:
+        newDate:
+          type: string
+          format: date
+        newTimeStart:
+          type: string
+        newTimeEnd:
+          type: string
+
+    Result_StoreVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/StoreVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_BookingVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/BookingVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    # ========== 寄养模块 Schema ==========
+    FosterCheckinDTO:
+      type: object
+      required: [storeId, petId, checkInDate, expectedCheckOutDate, dailyFee]
+      properties:
+        storeId:
+          type: integer
+          format: int64
+        petId:
+          type: integer
+          format: int64
+        checkInDate:
+          type: string
+          format: date
+        expectedCheckOutDate:
+          type: string
+          format: date
+        dailyFee:
+          type: number
+          format: decimal
+
+    FosterRecordVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        storeId:
+          type: integer
+          format: int64
+        storeName:
+          type: string
+        petId:
+          type: integer
+          format: int64
+        petName:
+          type: string
+        checkInDate:
+          type: string
+          format: date
+        expectedCheckOutDate:
+          type: string
+          format: date
+        actualCheckOutDate:
+          type: string
+          format: date
+        dailyFee:
+          type: number
+          format: decimal
+        expectedFee:
+          type: number
+          format: decimal
+        totalFee:
+          type: number
+          format: decimal
+        status:
+          type: integer
+          description: "10待入住 20寄养中 30已退房 40待结算 50已完成 99已取消"
+        createTime:
+          type: string
+          format: date-time
+
+    FosterDetailVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        storeId:
+          type: integer
+          format: int64
+        storeName:
+          type: string
+        petId:
+          type: integer
+          format: int64
+        petName:
+          type: string
+        checkInDate:
+          type: string
+          format: date
+        expectedCheckOutDate:
+          type: string
+          format: date
+        actualCheckOutDate:
+          type: string
+          format: date
+        dailyFee:
+          type: number
+          format: decimal
+        expectedFee:
+          type: number
+          format: decimal
+        totalFee:
+          type: number
+          format: decimal
+        status:
+          type: integer
+        createTime:
+          type: string
+          format: date-time
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/FosterLogVO'
+
+    FosterLogDTO:
+      type: object
+      properties:
+        foodAmount:
+          type: string
+        stoolStatus:
+          type: string
+        spiritStatus:
+          type: string
+        note:
+          type: string
+        photoUrls:
+          type: array
+          items:
+            type: string
+          maxItems: 6
+        videoUrl:
+          type: string
+
+    FosterLogVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        recordId:
+          type: integer
+          format: int64
+        foodAmount:
+          type: string
+        stoolStatus:
+          type: string
+        spiritStatus:
+          type: string
+        note:
+          type: string
+        photoUrls:
+          type: array
+          items:
+            type: string
+        videoUrl:
+          type: string
+        logDate:
+          type: string
+          format: date
+        petName:
+          type: string
+        createTime:
+          type: string
+          format: date-time
+
+    FosterSettlementVO:
+      type: object
+      properties:
+        dailyFee:
+          type: number
+          format: decimal
+        days:
+          type: integer
+        normalDays:
+          type: integer
+        normalFee:
+          type: number
+          format: decimal
+        overtimeDays:
+          type: integer
+        overtimeFee:
+          type: number
+          format: decimal
+        totalFee:
+          type: number
+          format: decimal
+
+    FosterAdminVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userName:
+          type: string
+        storeId:
+          type: integer
+          format: int64
+        storeName:
+          type: string
+        petId:
+          type: integer
+          format: int64
+        petName:
+          type: string
+        checkInDate:
+          type: string
+          format: date
+        expectedCheckOutDate:
+          type: string
+          format: date
+        actualCheckOutDate:
+          type: string
+          format: date
+        dailyFee:
+          type: number
+          format: decimal
+        totalFee:
+          type: number
+          format: decimal
+        status:
+          type: integer
+        logCount:
+          type: integer
+        createTime:
+          type: string
+          format: date-time
+
+    FosterReportVO:
+      type: object
+      properties:
+        fosteringCount:
+          type: integer
+        monthlyCheckinCount:
+          type: integer
+        monthlyRevenue:
+          type: number
+          format: decimal
+        storeReports:
+          type: array
+          items:
+            type: object
+            properties:
+              storeId:
+                type: integer
+                format: int64
+              storeName:
+                type: string
+              fosteringCount:
+                type: integer
+              monthlyRevenue:
+                type: number
+                format: decimal
+
+    Result_FosterRecordVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/FosterRecordVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_List_FosterRecordVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FosterRecordVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_FosterDetailVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/FosterDetailVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_FosterSettlementVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/FosterSettlementVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_FosterLogVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/FosterLogVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_List_FosterLogVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FosterLogVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_PageVO_FosterAdminVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            records:
+              type: array
+              items:
+                $ref: '#/components/schemas/FosterAdminVO'
+            total:
+              type: integer
+            page:
+              type: integer
+            size:
+              type: integer
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_FosterReportVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/FosterReportVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    # ========== Phase 5: 评价模块 Schema ==========
+    ReviewSubmitDTO:
+      type: object
+      required: [orderId, star]
+      properties:
+        orderId:
+          type: integer
+          format: int64
+        star:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: "评分(1-5星)"
+        content:
+          type: string
+        photoUrls:
+          type: array
+          items:
+            type: string
+          maxItems: 9
+
+    ReviewVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userName:
+          type: string
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        storeId:
+          type: integer
+          format: int64
+        star:
+          type: integer
+        content:
+          type: string
+        photoUrls:
+          type: array
+          items:
+            type: string
+        status:
+          type: integer
+          description: "1待审核 2已通过 3已拒绝"
+        createTime:
+          type: string
+          format: date-time
+
+    Result_ReviewVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/ReviewVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_List_ReviewVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    # ========== Phase 5: 优惠券模块 Schema ==========
+    CouponCreateDTO:
+      type: object
+      required: [name, type, threshold, amount, startTime, endTime, total]
+      properties:
+        name:
+          type: string
+        type:
+          type: integer
+          description: "1满减 2折扣 3新人券"
+        threshold:
+          type: number
+          format: decimal
+        amount:
+          type: number
+          format: decimal
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        total:
+          type: integer
+
+    CouponVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        type:
+          type: integer
+        threshold:
+          type: number
+          format: decimal
+        amount:
+          type: number
+          format: decimal
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        total:
+          type: integer
+        claimed:
+          type: integer
+        used:
+          type: integer
+        status:
+          type: integer
+          description: "用户券状态: 1未使用 2已使用 3已过期"
+        userCouponId:
+          type: integer
+          format: int64
+        createTime:
+          type: string
+          format: date-time
+
+    Result_CouponVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CouponVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_List_CouponVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CouponVO'
+        timestamp:
+          type: integer
+          format: int64
+
+    Result_List_RefundVO:
+      type: object
+      properties:
+        code:
+          type: integer
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefundVO'
+        timestamp:
+          type: integer
+          format: int64

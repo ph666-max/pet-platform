@@ -1,0 +1,38 @@
+{
+  "orderType": {
+    "RETAIL": 1,
+    "SERVICE": 2,
+    "FOSTER": 3
+  },
+  "status": {
+    "PENDING_PAYMENT": 10,
+    "PENDING_SHIP_OR_ARRIVAL": 20,
+    "IN_TRANSIT_OR_SERVICE": 30,
+    "PENDING_REVIEW": 40,
+    "COMPLETED": 50,
+    "CANCELLED": 99
+  },
+  "transitions": {
+    "RETAIL": {
+      "10": [20, 99],
+      "20": [30, 99],
+      "30": [40],
+      "40": [50]
+    },
+    "SERVICE": {
+      "10": [20, 99],
+      "20": [30, 99],
+      "30": [40],
+      "40": [50]
+    },
+    "FOSTER": {
+      "10": [20, 99],
+      "20": [30, 99],
+      "30": [40],
+      "40": [50]
+    }
+  },
+  "timeout": {
+    "PENDING_PAYMENT_CANCEL_MINUTES": 30
+  }
+}
