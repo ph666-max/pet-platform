@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+build/
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables - MUST NOT be committed
+.env
+admin_token.txt
+
+# Logs
+*.log
+logs/
+
+# Docker volumes
+mysql_data/
+redis_data/
+rabbitmq_data/
+minio_data/
+
+# Java
+*.class
+*.jar
+*.war
+
+# Claude Code local settings
+.claude/
+
+# Misc
+Proteus 8 Professional/
+test.jpg
+test.txt
