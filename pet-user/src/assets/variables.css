@@ -1,0 +1,61 @@
+:root {
+  /* ===== 品牌色（覆盖 Element Plus 默认变量） ===== */
+  --el-color-primary: #409EFF;
+  --el-color-primary-light-3: #66B1FF;
+  --el-color-primary-dark-2: #337ECC;
+  --el-color-success: #67C23A;
+  --el-color-warning: #E6A23C;
+  --el-color-danger: #F56C6C;
+
+  /* ===== 项目级令牌（Element Plus 没有的页面级变量） ===== */
+  --color-price: #FF4444;
+  --bg-page: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-stripe: #FAFAFA;
+
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #C0C4CC;
+
+  --border-color: #EBEEF5;
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-base: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  --spacing-xxl: 32px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+
+  --navbar-height: 60px;
+  --content-max-width: 1400px;
+  --card-gap: 16px;
+}
+
+/* ===== 响应式断点 ===== */
+@media (max-width: 1366px) {
+  :root {
+    --content-max-width: 1100px;
+    --card-gap: 12px;
+  }
+}
+
+@media (max-width: 992px) {
+  :root {
+    --content-max-width: 100%;
+    --card-gap: 8px;
+  }
+  .hide-on-mobile { display: none !important; }
+}
