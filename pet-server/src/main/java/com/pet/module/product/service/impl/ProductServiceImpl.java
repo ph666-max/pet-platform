@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -100,6 +101,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "product:salesRank", allEntries = true)
     public void create(ProductDTO dto) {
         Product product = new Product();
         BeanUtils.copyProperties(dto, product, "images", "skus");
@@ -151,7 +153,10 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "product", key = "#id")
+    @Caching(evict = {
+        @CacheEvict(value = "product", key = "#id"),
+        @CacheEvict(value = "product:salesRank", allEntries = true)
+    })
     public void shelve(Long id, int status) {
         Product product = productMapper.selectById(id);
         if (product == null) {
@@ -162,6 +167,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Cacheable(value = "product:salesRank", key = "#limit", unless = "#result == null")
     public List<ProductSalesRankVO> getSalesRanking(int limit) {
         List<Product> products = productMapper.selectList(
                 new LambdaQueryWrapper<Product>()
