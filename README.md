@@ -1,5 +1,7 @@
 # Pet Platform - 宠物服务 O2O 平台
 
+[![CI](https://github.com/ph666-max/pet-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/ph666-max/pet-platform/actions/workflows/ci.yml)
+
 Spring Boot 3.2 + Vue 3 三端全栈项目，覆盖零售、服务预约、寄养三大业务线。
 
 ## 技术亮点
