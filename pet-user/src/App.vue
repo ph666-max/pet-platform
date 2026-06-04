@@ -89,23 +89,34 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import {
   HomeFilled, Box, Guide, Scissor, ShoppingCart, List,
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUIStore } from '@/stores/ui'
 import { useCartStore } from '@/stores/cart'
+import { useWebSocket } from '@/composables/useWebSocket'
 import LoginDialog from '@/components/auth/LoginDialog.vue'
 import RegisterDialog from '@/components/auth/RegisterDialog.vue'
 
 const authStore = useAuthStore()
 const uiStore = useUIStore()
 const cartStore = useCartStore()
+const { connect, disconnect } = useWebSocket()
 const hasError = ref(false)
 
 // 启动时尝试恢复登录态
 authStore.restoreSession()
+
+// 登录后自动连接 WebSocket，退出时断开
+watch(() => authStore.isLoggedIn, (loggedIn) => {
+  if (loggedIn) {
+    connect(authStore.user?.userId, authStore.token)
+  } else {
+    disconnect()
+  }
+}, { immediate: true })
 
 function reload() {
   window.location.reload()

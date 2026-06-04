@@ -1,4 +1,20 @@
 <script setup>
+import { watch } from 'vue'
+import { useUserStore } from '@/stores/user'
+import { useWebSocket } from '@/composables/useWebSocket'
+
+const userStore = useUserStore()
+const { connect, disconnect } = useWebSocket()
+
+userStore.restoreSession()
+
+watch(() => userStore.isLoggedIn, (loggedIn) => {
+  if (loggedIn) {
+    connect(userStore.userId, userStore.token)
+  } else {
+    disconnect()
+  }
+}, { immediate: true })
 </script>
 
 <template>

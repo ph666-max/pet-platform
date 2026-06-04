@@ -32,6 +32,8 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setType(type);
         notification.setReadStatus(0);
         notificationMapper.insert(notification);
+        // 实时推送给前端
+        webSocketChannel.sendToUser(userId, title, content, type);
     }
 
     @Override
